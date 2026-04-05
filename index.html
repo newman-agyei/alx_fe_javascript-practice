@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dynamic Quote Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a1208;
+      --paper: #f5f0e8;
+      --accent: #c8472b;
+      --accent2: #2b6cb0;
+      --muted: #8a7f6e;
+      --border: #d4c9b0;
+      --card-bg: #fffdf7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Mono', monospace;
+      background-color: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 40px 20px 80px;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(200,71,43,0.06) 0%, transparent 50%),
+        radial-gradient(circle at 85% 75%, rgba(43,108,176,0.06) 0%, transparent 50%);
+    }
+
+    /* ── Header ─────────────────────────────────────── */
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    header .eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    header .rule {
+      width: 60px;
+      height: 2px;
+      background: var(--accent);
+      margin: 16px auto 0;
+    }
+
+    /* ── Category Filter ─────────────────────────────── */
+    #categoryFilter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 36px;
+    }
+
+    .cat-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .cat-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .cat-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+
+    /* ── Quote Display ───────────────────────────────── */
+    #quoteDisplay {
+      max-width: 680px;
+      margin: 0 auto 40px;
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quote-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      padding: 48px 52px;
+      width: 100%;
+      position: relative;
+      box-shadow: 6px 6px 0 var(--border);
+      animation: fadeSlide 0.35s ease forwards;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .quote-card::before {
+      content: '\201C';
+      font-family: 'Playfair Display', serif;
+      font-size: 120px;
+      color: var(--accent);
+      opacity: 0.15;
+      position: absolute;
+      top: -20px;
+      left: 24px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .quote-text {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+      font-style: italic;
+      line-height: 1.7;
+      color: var(--ink);
+      margin-bottom: 24px;
+    }
+
+    .quote-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .quote-meta::before {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .quote-category-tag {
+      margin-left: auto;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 2px;
+      font-size: 10px;
+    }
+
+    .quote-placeholder {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      padding: 60px 0;
+      letter-spacing: 0.08em;
+    }
+
+    /* ── Buttons ─────────────────────────────────────── */
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 56px;
+    }
+
+    #newQuote {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      background: var(--ink);
+      color: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    #newQuote:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    #newQuote:active { transform: translateY(1px); }
+
+    /* ── Divider ─────────────────────────────────────── */
+    .section-divider {
+      max-width: 680px;
+      margin: 0 auto 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .section-divider span {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Add Quote Form ──────────────────────────────── */
+    #addQuoteSection {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      padding: 36px 40px;
+    }
+
+    #addQuoteSection h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      margin-bottom: 24px;
+      font-weight: 400;
+      font-style: italic;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid.full { grid-template-columns: 1fr; }
+
+    input[type="text"] {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      border-radius: 2px;
+      color: var(--ink);
+      transition: border-color 0.18s;
+      outline: none;
+    }
+
+    input[type="text"]::placeholder { color: var(--muted); }
+    input[type="text"]:focus { border-color: var(--ink); }
+
+    .add-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 12px 28px;
+      background: var(--accent);
+      color: #fff;
+      border: 2px solid var(--accent);
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .add-btn:hover { background: #a83522; border-color: #a83522; }
+
+    /* ── Toast ───────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      padding: 12px 24px;
+      border-radius: 2px;
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── Count badge ─────────────────────────────────── */
+    #quoteCount {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 540px) {
+      .quote-card { padding: 36px 28px; }
+      .form-grid { grid-template-columns: 1fr; }
+      #addQuoteSection { padding: 28px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <p class="eyebrow">A collection of wisdom</p>
+    <h1>Dynamic Quote<br>Generator</h1>
+    <div class="rule"></div>
+  </header>
+
+  <!-- Category Filter -->
+  <div id="categoryFilter"></div>
+
+  <!-- Quote Count -->
+  <p id="quoteCount"></p>
+
+  <!-- Quote Display -->
+  <div id="quoteDisplay">
+    <div class="quote-placeholder">Press the button below to reveal a quote.</div>
+  </div>
+
+  <!-- Action Button -->
+  <div class="btn-row">
+    <button id="newQuote">Show New Quote</button>
+  </div>
+
+  <!-- Section Divider -->
+  <div class="section-divider"><span>Add Your Own</span></div>
+
+  <!-- Add Quote Section -->
+  <div id="addQuoteSection">
+    <h2>Contribute a Quote</h2>
+    <div class="form-grid full">
+      <input id="newQuoteText" type="text" placeholder="Enter a new quote" />
+    </div>
+    <div class="form-grid">
+      <input id="newQuoteCategory" type="text" placeholder="Category (e.g. Science)" />
+      <input id="newQuoteAuthor" type="text" placeholder="Author (optional)" />
+    </div>
+    <div style="margin-top:12px">
+      <button class="add-btn" onclick="addQuote()">+ Add Quote</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
